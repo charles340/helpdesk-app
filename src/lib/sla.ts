@@ -44,7 +44,10 @@ export function slaState(
 }
 
 /** "3h 20m left" / "2h overdue" */
-export function formatSlaRemaining(slaDue: Date, now: Date = new Date()): string {
+export function formatSlaRemaining(
+  slaDue: Date,
+  now: Date = new Date(),
+): string {
   const diff = slaDue.getTime() - now.getTime();
   const abs = Math.abs(diff);
   const hours = Math.floor(abs / HOUR);

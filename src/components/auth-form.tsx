@@ -102,7 +102,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             />
           </div>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-destructive text-sm">
               {error}
             </p>
           )}
@@ -114,7 +114,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               This form needs JavaScript. Turn it on and reload the page.
             </p>
           </noscript>
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-center text-sm">
             {signUp ? 'Already have an account? ' : 'New here? '}
             <Link
               href={signUp ? '/sign-in' : '/sign-up'}

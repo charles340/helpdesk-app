@@ -326,16 +326,14 @@ await db.transaction(async (tx) => {
 
   const password = await hashPassword(DEMO_PASSWORD);
   const joined = new Date(now - 30 * 24 * HOUR);
-  await tx
-    .insert(user)
-    .values(
-      people.map((p) => ({
-        ...p,
-        emailVerified: true,
-        createdAt: joined,
-        updatedAt: joined,
-      })),
-    );
+  await tx.insert(user).values(
+    people.map((p) => ({
+      ...p,
+      emailVerified: true,
+      createdAt: joined,
+      updatedAt: joined,
+    })),
+  );
   await tx.insert(account).values(
     people.map((p) => ({
       id: `acc-${p.id}`,

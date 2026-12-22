@@ -61,8 +61,8 @@ export default function Home() {
           A helpdesk for small IT teams
         </h1>
         <p className="text-muted-foreground max-w-2xl text-lg">
-          File a problem, track it against an SLA, talk it through, and keep
-          the fix in a knowledge base.
+          File a problem, track it against an SLA, talk it through, and keep the
+          fix in a knowledge base.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/sign-in" className={buttonVariants({ size: 'lg' })}>

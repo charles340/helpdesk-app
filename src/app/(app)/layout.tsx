@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex flex-1 flex-col md:flex-row">
       <aside className="flex flex-col gap-4 border-b p-4 md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-r md:border-b-0">
         <Link href="/tickets" className="flex items-center gap-2 font-medium">
-          <LifeBuoyIcon className="size-5 text-primary" />
+          <LifeBuoyIcon className="text-primary size-5" />
           Deskline
         </Link>
         {/* The nav depends on who is signed in, so it streams in. */}

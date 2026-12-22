@@ -8,7 +8,11 @@ export async function AppNav() {
   const staff = isStaff(user.role);
 
   const items: NavItem[] = [
-    { href: '/tickets', label: staff ? 'Ticket queue' : 'My tickets', icon: 'tickets' },
+    {
+      href: '/tickets',
+      label: staff ? 'Ticket queue' : 'My tickets',
+      icon: 'tickets',
+    },
     { href: '/tickets/new', label: 'New ticket', icon: 'new' },
     ...(staff
       ? [{ href: '/dashboard', label: 'Dashboard', icon: 'dashboard' } as const]

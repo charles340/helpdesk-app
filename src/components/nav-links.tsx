@@ -43,8 +43,8 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             href={href}
             aria-current={active === href ? 'page' : undefined}
             className={cn(
-              'flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-              active === href && 'bg-muted font-medium text-foreground',
+              'text-muted-foreground hover:bg-muted hover:text-foreground flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+              active === href && 'bg-muted text-foreground font-medium',
             )}
           >
             <Icon className="size-4" />

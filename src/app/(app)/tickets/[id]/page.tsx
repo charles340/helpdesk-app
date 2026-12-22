@@ -38,7 +38,9 @@ const REQUESTER_LABELS: Partial<Record<string, string>> = {
   closed: 'Close ticket',
 };
 
-export default async function TicketPage({ params }: PageProps<'/tickets/[id]'>) {
+export default async function TicketPage({
+  params,
+}: PageProps<'/tickets/[id]'>) {
   const { id } = await params;
   const user = await requireUser();
   const db = await getDb();
@@ -54,21 +56,23 @@ export default async function TicketPage({ params }: PageProps<'/tickets/[id]'>)
     <div className="flex flex-col gap-6">
       <Link
         href="/tickets"
-        className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
       >
         <ArrowLeftIcon className="size-4" /> All tickets
       </Link>
 
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm text-muted-foreground">
+          <span className="text-muted-foreground font-mono text-sm">
             {ticketNumber(ticket.number)}
           </span>
           <StatusBadge status={ticket.status} />
           <PriorityBadge priority={ticket.priority} />
           <SlaLabel ticket={ticket} />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {ticket.title}
+        </h1>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -96,7 +100,7 @@ export default async function TicketPage({ params }: PageProps<'/tickets/[id]'>)
               canWriteInternal={canSeeInternalNotes(user)}
             />
           ) : (
-            <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+            <p className="text-muted-foreground rounded-xl border border-dashed p-4 text-sm">
               This ticket is closed.{' '}
               {transitions.includes('open') && 'Reopen it to reply.'}
             </p>
@@ -183,12 +187,17 @@ export default async function TicketPage({ params }: PageProps<'/tickets/[id]'>)
 
           <section aria-label="Activity" className="flex flex-col gap-3">
             <h2 className="text-sm font-medium">Activity</h2>
-            <ol className="flex flex-col gap-2 text-xs text-muted-foreground">
+            <ol className="text-muted-foreground flex flex-col gap-2 text-xs">
               {ticket.events.map((e) => (
                 <li key={e.id}>
-                  <span className="text-foreground">{e.actor?.name ?? 'Someone'}</span>{' '}
+                  <span className="text-foreground">
+                    {e.actor?.name ?? 'Someone'}
+                  </span>{' '}
                   {describeEvent(e.type, e.data)}{' '}
-                  <time dateTime={e.createdAt.toISOString()} title={formatDateTime(e.createdAt)}>
+                  <time
+                    dateTime={e.createdAt.toISOString()}
+                    title={formatDateTime(e.createdAt)}
+                  >
                     {timeAgo(e.createdAt)}
                   </time>
                 </li>
@@ -232,7 +241,7 @@ function Message({
         )}
         <time
           dateTime={date.toISOString()}
-          className="ml-auto text-xs text-muted-foreground"
+          className="text-muted-foreground ml-auto text-xs"
         >
           {formatDateTime(date)}
         </time>

@@ -12,9 +12,12 @@ export default async function NewTicketPage() {
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">New ticket</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Tell us what went wrong. Common fixes are in the{' '}
-          <Link href="/kb" className="text-foreground underline underline-offset-4">
+          <Link
+            href="/kb"
+            className="text-foreground underline underline-offset-4"
+          >
             knowledge base
           </Link>
           .
