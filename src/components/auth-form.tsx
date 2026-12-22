@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -15,10 +15,24 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authClient } from '@/lib/auth-client';
 
+const subscribe = () => () => {};
+
+/** False in the server-rendered HTML, true once React runs in the browser. */
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // onSubmit only exists after hydration. Until then the button is disabled,
+  // so the browser can't submit the form on its own.
+  const hydrated = useHydrated();
   const signUp = mode === 'sign-up';
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -57,7 +71,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        {/* method="post" keeps the fields out of the URL if the browser ever
+            submits the form itself. */}
+        <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
           {signUp && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
@@ -90,9 +106,14 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               {error}
             </p>
           )}
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || !hydrated}>
             {pending ? 'Please wait…' : signUp ? 'Create account' : 'Sign in'}
           </Button>
+          <noscript>
+            <p className="text-muted-foreground text-sm">
+              This form needs JavaScript. Turn it on and reload the page.
+            </p>
+          </noscript>
           <p className="text-center text-sm text-muted-foreground">
             {signUp ? 'Already have an account? ' : 'New here? '}
             <Link
