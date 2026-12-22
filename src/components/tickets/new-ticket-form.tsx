@@ -21,6 +21,8 @@ export function NewTicketForm() {
     undefined,
   );
   const errors = state?.fieldErrors;
+  // Set when the form was rejected, so the fields keep what was typed.
+  const values = state?.values;
 
   return (
     <form action={action} className="flex max-w-2xl flex-col gap-5">
@@ -29,6 +31,7 @@ export function NewTicketForm() {
         <Input
           id="title"
           name="title"
+          defaultValue={values?.title}
           placeholder="e.g. Laptop will not turn on"
           aria-invalid={!!errors?.title}
           aria-describedby={errors?.title ? 'title-error' : undefined}
@@ -41,9 +44,12 @@ export function NewTicketForm() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="category">Category</Label>
           <NativeSelect
+            // React ignores a new defaultValue on a mounted select, so
+            // remount it to show the submitted choice.
+            key={values?.category}
             id="category"
             name="category"
-            defaultValue="other"
+            defaultValue={values?.category ?? 'other'}
             className="w-full"
           >
             {CATEGORIES.map((c) => (
@@ -56,9 +62,10 @@ export function NewTicketForm() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="priority">Priority</Label>
           <NativeSelect
+            key={values?.priority}
             id="priority"
             name="priority"
-            defaultValue="normal"
+            defaultValue={values?.priority ?? 'normal'}
             className="w-full"
           >
             {PRIORITIES.map((p) => (
@@ -76,6 +83,7 @@ export function NewTicketForm() {
           id="description"
           name="description"
           rows={7}
+          defaultValue={values?.description}
           placeholder="What were you doing, what did you expect, and what happened instead?"
           aria-invalid={!!errors?.description}
           aria-describedby={

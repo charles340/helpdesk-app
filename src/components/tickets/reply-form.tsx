@@ -32,6 +32,8 @@ export function ReplyForm({
         id="body"
         name="body"
         rows={4}
+        // Set when the reply was rejected, so the text isn't lost.
+        defaultValue={state?.values?.body}
         placeholder="Write a reply…"
         aria-invalid={!!state?.fieldErrors?.body}
         required
@@ -43,6 +45,7 @@ export function ReplyForm({
             <input
               type="checkbox"
               name="internal"
+              defaultChecked={state?.values?.internal === 'on'}
               className="size-4 accent-amber-600"
             />
             Internal note (hidden from the requester)

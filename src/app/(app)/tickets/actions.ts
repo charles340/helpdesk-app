@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
 import { CATEGORIES, PRIORITIES, STATUSES } from '@/lib/constants';
-import type { FormState } from '@/lib/form-state';
+import { formValues, type FormState } from '@/lib/form-state';
 import { requireUser } from '@/lib/session';
 import { runMutation } from '@/server/mutation';
 import {
@@ -37,7 +37,10 @@ export async function createTicketAction(
   const user = await requireUser();
   const parsed = createSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: formValues(formData),
+    };
   }
 
   const ticket = await createTicket(await getDb(), user, parsed.data);
@@ -61,15 +64,21 @@ export async function addCommentAction(
   const user = await requireUser();
   const parsed = commentSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: formValues(formData),
+    };
   }
 
-  return runMutation((db) =>
+  const state = await runMutation((db) =>
     addComment(db, user, ticketId, {
       body: parsed.data.body,
       internal: parsed.data.internal === 'on',
     }),
   );
+  // Keep the reply when it wasn't saved, such as when the ticket was closed
+  // while it was being written.
+  return state?.ok ? state : { ...state, values: formValues(formData) };
 }
 
 export async function changeStatusAction(
