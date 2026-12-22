@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import type { FormState } from '@/lib/form-state';
+import { formValues, type FormState } from '@/lib/form-state';
 import { requireRole } from '@/lib/session';
 import { SLUG_MAX_LENGTH } from '@/lib/slug';
 import { DomainError } from '@/server/errors';
@@ -41,7 +41,10 @@ export async function saveArticleAction(
   const user = await requireRole('agent', 'admin');
   const parsed = articleSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: formValues(formData),
+    };
   }
 
   let slug: string;
@@ -52,7 +55,9 @@ export async function saveArticleAction(
     });
     slug = article.slug;
   } catch (error) {
-    if (error instanceof DomainError) return errorState(error);
+    if (error instanceof DomainError) {
+      return { ...errorState(error), values: formValues(formData) };
+    }
     throw error;
   }
   redirect(`/kb/${slug}`);

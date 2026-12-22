@@ -24,6 +24,8 @@ export function ArticleForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   const [body, setBody] = useState(article?.body ?? '');
   const errors = state?.fieldErrors;
+  // Set when the form was rejected, so the fields keep what was typed.
+  const values = state?.values;
 
   useEffect(() => {
     if (state?.error) toast.error(state.error);
@@ -36,7 +38,7 @@ export function ArticleForm({
         <Input
           id="title"
           name="title"
-          defaultValue={article?.title}
+          defaultValue={values?.title ?? article?.title}
           placeholder="e.g. Connecting to the VPN"
           aria-invalid={!!errors?.title}
           aria-describedby={errors?.title ? 'title-error' : undefined}
@@ -52,7 +54,7 @@ export function ArticleForm({
           <Input
             id="slug"
             name="slug"
-            defaultValue={article?.slug}
+            defaultValue={values?.slug ?? article?.slug}
             placeholder="made from the title if left empty"
             aria-invalid={!!errors?.slug}
             aria-describedby={
@@ -118,7 +120,9 @@ export function ArticleForm({
         <input
           type="checkbox"
           name="published"
-          defaultChecked={article?.published ?? true}
+          defaultChecked={
+            values ? values.published === 'on' : (article?.published ?? true)
+          }
           className="size-4"
         />
         Published (requesters can read it)
