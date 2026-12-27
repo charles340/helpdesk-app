@@ -1,7 +1,8 @@
 import 'server-only';
 import { refresh } from 'next/cache';
+import { z } from 'zod';
 import { getDb, type Db } from '@/db';
-import type { FormState } from '@/lib/form-state';
+import { formValues, type FormState } from '@/lib/form-state';
 import { DomainError } from './errors';
 
 /**
@@ -16,15 +17,24 @@ export async function runMutation<T>(
   try {
     result = await mutation(await getDb());
   } catch (error) {
-    if (error instanceof DomainError) return errorState(error);
-    throw error;
+    return errorState(error);
   }
   refresh();
-  return { ok: true, message: describe?.(result), submittedAt: Date.now() };
+  return { ok: true, message: describe?.(result) };
 }
 
-export function errorState(error: DomainError): FormState {
+/** The form state for an expected error. Any other error is rethrown. */
+export function errorState(error: unknown): FormState {
+  if (!(error instanceof DomainError)) throw error;
   return error.field
     ? { fieldErrors: { [error.field]: [error.message] } }
     : { error: error.message };
+}
+
+/** The form state for input that failed validation, with what was typed. */
+export function invalidState(error: z.ZodError, formData: FormData): FormState {
+  return {
+    fieldErrors: z.flattenError(error).fieldErrors,
+    values: formValues(formData),
+  };
 }

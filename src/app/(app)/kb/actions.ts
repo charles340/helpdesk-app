@@ -6,9 +6,8 @@ import { getDb } from '@/db';
 import { formValues, type FormState } from '@/lib/form-state';
 import { requireRole } from '@/lib/session';
 import { SLUG_MAX_LENGTH } from '@/lib/slug';
-import { DomainError } from '@/server/errors';
 import { deleteArticle, saveArticle } from '@/server/kb';
-import { errorState } from '@/server/mutation';
+import { errorState, invalidState } from '@/server/mutation';
 
 const articleSchema = z.object({
   title: z
@@ -40,12 +39,7 @@ export async function saveArticleAction(
 ): Promise<FormState> {
   const user = await requireRole('agent', 'admin');
   const parsed = articleSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return {
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-      values: formValues(formData),
-    };
-  }
+  if (!parsed.success) return invalidState(parsed.error, formData);
 
   let slug: string;
   try {
@@ -55,10 +49,7 @@ export async function saveArticleAction(
     });
     slug = article.slug;
   } catch (error) {
-    if (error instanceof DomainError) {
-      return { ...errorState(error), values: formValues(formData) };
-    }
-    throw error;
+    return { ...errorState(error), values: formValues(formData) };
   }
   redirect(`/kb/${slug}`);
 }
@@ -71,8 +62,7 @@ export async function deleteArticleAction(
   try {
     await deleteArticle(await getDb(), user, articleId);
   } catch (error) {
-    if (error instanceof DomainError) return errorState(error);
-    throw error;
+    return errorState(error);
   }
   redirect('/kb');
 }

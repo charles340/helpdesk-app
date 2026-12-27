@@ -11,8 +11,6 @@ export type FormState =
        * form once its action has run, so the fields use these as defaults.
        */
       values?: Record<string, string>;
-      /** Changes after each success, so forms know to clear themselves. */
-      submittedAt?: number;
     }
   | undefined;
 

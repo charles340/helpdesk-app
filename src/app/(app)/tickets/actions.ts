@@ -6,7 +6,7 @@ import { getDb } from '@/db';
 import { CATEGORIES, PRIORITIES, STATUSES } from '@/lib/constants';
 import { formValues, type FormState } from '@/lib/form-state';
 import { requireUser } from '@/lib/session';
-import { runMutation } from '@/server/mutation';
+import { invalidState, runMutation } from '@/server/mutation';
 import {
   addComment,
   assignTicket,
@@ -36,12 +36,7 @@ export async function createTicketAction(
 ): Promise<FormState> {
   const user = await requireUser();
   const parsed = createSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return {
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-      values: formValues(formData),
-    };
-  }
+  if (!parsed.success) return invalidState(parsed.error, formData);
 
   const ticket = await createTicket(await getDb(), user, parsed.data);
   redirect(`/tickets/${ticket.id}`);
@@ -63,12 +58,7 @@ export async function addCommentAction(
 ): Promise<FormState> {
   const user = await requireUser();
   const parsed = commentSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return {
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-      values: formValues(formData),
-    };
-  }
+  if (!parsed.success) return invalidState(parsed.error, formData);
 
   const state = await runMutation((db) =>
     addComment(db, user, ticketId, {
