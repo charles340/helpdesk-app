@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { createTicketAction } from '@/app/(app)/tickets/actions';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,18 +11,16 @@ import {
   NativeSelectOption,
 } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import type { FormState } from '@/lib/form-state';
 import { CATEGORIES, PRIORITIES } from '@/lib/constants';
 import { capitalize } from '@/lib/format';
 import { SLA_TARGET_HOURS } from '@/lib/sla';
 
 export function NewTicketForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
+  const [state, action, pending] = useActionState(
     createTicketAction,
     undefined,
   );
   const errors = state?.fieldErrors;
-  // Set when the form was rejected, so the fields keep what was typed.
   const values = state?.values;
 
   return (
@@ -100,20 +99,5 @@ export function NewTicketForm() {
         </Button>
       </div>
     </form>
-  );
-}
-
-export function FieldError({
-  id,
-  messages,
-}: {
-  id: string;
-  messages?: string[];
-}) {
-  if (!messages?.length) return null;
-  return (
-    <p id={id} className="text-destructive text-sm">
-      {messages[0]}
-    </p>
   );
 }

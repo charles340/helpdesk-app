@@ -1,26 +1,26 @@
 'use client';
 
 import { useActionState, useEffect, useRef } from 'react';
-import { toast } from 'sonner';
-import type { FormState } from '@/lib/form-state';
+import { FieldError } from '@/components/field-error';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FieldError } from './new-ticket-form';
+import { useFormToast } from '@/components/use-form-toast';
+import type { FormAction } from '@/lib/form-state';
 
 export function ReplyForm({
   action,
   canWriteInternal,
 }: {
-  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  action: FormAction;
   canWriteInternal: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const formRef = useRef<HTMLFormElement>(null);
 
+  useFormToast(state);
   useEffect(() => {
     if (state?.ok) formRef.current?.reset();
-    if (state?.error) toast.error(state.error);
   }, [state]);
 
   return (
@@ -32,15 +32,14 @@ export function ReplyForm({
         id="body"
         name="body"
         rows={4}
-        // Set when the reply was rejected, so the text isn't lost.
         defaultValue={state?.values?.body}
         placeholder="Write a reply…"
         aria-invalid={!!state?.fieldErrors?.body}
         required
       />
       <FieldError id="body-error" messages={state?.fieldErrors?.body} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {canWriteInternal ? (
+      <div className="flex flex-wrap items-center gap-3">
+        {canWriteInternal && (
           <label className="text-muted-foreground flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -50,10 +49,8 @@ export function ReplyForm({
             />
             Internal note (hidden from the requester)
           </label>
-        ) : (
-          <span />
         )}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="ml-auto">
           {pending ? 'Sending…' : 'Send'}
         </Button>
       </div>

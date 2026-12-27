@@ -1,35 +1,30 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { useActionState, useState } from 'react';
+import { FieldError } from '@/components/field-error';
 import { MarkdownBody } from '@/components/markdown';
-import { FieldError } from '@/components/tickets/new-ticket-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import type { FormState } from '@/lib/form-state';
-
-type Action = (state: FormState, formData: FormData) => Promise<FormState>;
+import { useFormToast } from '@/components/use-form-toast';
+import type { FormAction } from '@/lib/form-state';
 
 export function ArticleForm({
   action,
   article,
 }: {
-  action: Action;
+  action: FormAction;
   /** Missing for a new article. */
   article?: { title: string; slug: string; body: string; published: boolean };
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [body, setBody] = useState(article?.body ?? '');
   const errors = state?.fieldErrors;
-  // Set when the form was rejected, so the fields keep what was typed.
   const values = state?.values;
 
-  useEffect(() => {
-    if (state?.error) toast.error(state.error);
-  }, [state]);
+  useFormToast(state);
 
   return (
     <form action={formAction} className="flex max-w-3xl flex-col gap-5">
@@ -137,16 +132,10 @@ export function ArticleForm({
   );
 }
 
-export function DeleteArticleButton({
-  action,
-}: {
-  action: (state: FormState) => Promise<FormState>;
-}) {
+export function DeleteArticleButton({ action }: { action: FormAction }) {
   const [state, formAction, pending] = useActionState(action, undefined);
 
-  useEffect(() => {
-    if (state?.error) toast.error(state.error);
-  }, [state]);
+  useFormToast(state);
 
   return (
     <form

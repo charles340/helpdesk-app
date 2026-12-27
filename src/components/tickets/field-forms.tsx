@@ -1,23 +1,14 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
-import { toast } from 'sonner';
-import type { FormState } from '@/lib/form-state';
+import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/ui/native-select';
-
-type Action = (state: FormState, formData: FormData) => Promise<FormState>;
-
-function useResultToast(state: FormState) {
-  useEffect(() => {
-    if (state?.error) toast.error(state.error);
-    else if (state?.message) toast.success(state.message);
-  }, [state]);
-}
+import { useFormToast } from '@/components/use-form-toast';
+import type { FormAction } from '@/lib/form-state';
 
 /** A select that saves as soon as it changes. */
 export function SelectField({
@@ -29,7 +20,7 @@ export function SelectField({
   id = `field-${name}`,
   hideLabel = false,
 }: {
-  action: Action;
+  action: FormAction;
   name: string;
   label: string;
   value: string;
@@ -39,7 +30,7 @@ export function SelectField({
   hideLabel?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  useResultToast(state);
+  useFormToast(state);
 
   return (
     <form action={formAction} className="flex flex-col gap-1.5">
@@ -80,11 +71,11 @@ export function StatusButtons({
   action,
   options,
 }: {
-  action: Action;
+  action: FormAction;
   options: { value: string; label: string }[];
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  useResultToast(state);
+  useFormToast(state);
   if (!options.length) return null;
 
   return (

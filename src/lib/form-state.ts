@@ -14,6 +14,12 @@ export type FormState =
     }
   | undefined;
 
+/** A server action as useActionState calls it. */
+export type FormAction = (
+  state: FormState,
+  formData: FormData,
+) => Promise<FormState>;
+
 /** The text fields of a submitted form, without the fields React adds itself. */
 export function formValues(formData: FormData): Record<string, string> {
   const values: Record<string, string> = {};
