@@ -15,13 +15,13 @@ import {
 } from '@/components/ui/table';
 import { getDb } from '@/db';
 import { formatDuration, ticketNumber } from '@/lib/format';
-import { requireRole } from '@/lib/session';
+import { requireStaff } from '@/lib/session';
 import { CHART_DAYS, getDashboard } from '@/server/dashboard';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
 export default async function DashboardPage() {
-  const user = await requireRole('agent', 'admin');
+  const user = await requireStaff();
   const { queue, byPriority, workload, month, openedPerDay } =
     await getDashboard(await getDb(), user);
 

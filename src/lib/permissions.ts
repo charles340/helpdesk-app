@@ -1,10 +1,10 @@
-import type { Role, Status } from '@/lib/constants';
+import { STAFF_ROLES, type Role, type Status } from './constants';
 
 export type Actor = { id: string; role: Role };
 type TicketLike = { requesterId: string; status: Status };
 
 export function isStaff(role: Role): boolean {
-  return role === 'agent' || role === 'admin';
+  return (STAFF_ROLES as readonly Role[]).includes(role);
 }
 
 export function canViewTicket(actor: Actor, ticket: TicketLike): boolean {
@@ -20,7 +20,7 @@ export function canComment(actor: Actor, ticket: TicketLike): boolean {
   return canViewTicket(actor, ticket) && ticket.status !== 'closed';
 }
 
-/** Assigning, priority changes and the agent queue are staff-only. */
+/** Assigning and priority changes are staff-only. */
 export function canManageTickets(actor: Actor): boolean {
   return isStaff(actor.role);
 }

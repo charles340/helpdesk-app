@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { ArticleForm } from '@/components/kb/article-form';
-import { requireRole } from '@/lib/session';
+import { requireStaff } from '@/lib/session';
 import { saveArticleAction } from '../actions';
 
 export const metadata: Metadata = { title: 'New article' };
 
 export default async function NewArticlePage() {
-  await requireRole('agent', 'admin');
+  await requireStaff();
 
   return (
     <div className="flex flex-col gap-6">

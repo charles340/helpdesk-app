@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from 'lucide-react';
 import { ArticleForm, DeleteArticleButton } from '@/components/kb/article-form';
 import { Separator } from '@/components/ui/separator';
 import { getDb } from '@/db';
-import { requireRole } from '@/lib/session';
+import { requireStaff } from '@/lib/session';
 import { getArticle } from '@/server/kb';
 import { deleteArticleAction, saveArticleAction } from '../../actions';
 
@@ -15,7 +15,7 @@ export default async function EditArticlePage({
   params,
 }: PageProps<'/kb/[slug]/edit'>) {
   const { slug } = await params;
-  const user = await requireRole('agent', 'admin');
+  const user = await requireStaff();
   const article = await getArticle(await getDb(), user, slug);
   if (!article) notFound();
 

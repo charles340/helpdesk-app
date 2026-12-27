@@ -11,15 +11,13 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { Db, Tx } from '@/db';
+import { comments, ticketEvents, tickets, user } from '@/db/schema';
 import {
-  comments,
-  ticketEvents,
-  tickets,
-  user,
+  STAFF_ROLES,
   type Category,
   type Priority,
   type Status,
-} from '@/db/schema';
+} from '@/lib/constants';
 import {
   canComment,
   canManageTickets,
@@ -151,7 +149,7 @@ export async function getTicket(db: Db, actor: Actor, id: string) {
 
 export async function listStaff(db: Db) {
   return db.query.user.findMany({
-    where: inArray(user.role, ['agent', 'admin']),
+    where: inArray(user.role, STAFF_ROLES),
     columns: { id: true, name: true },
     orderBy: asc(user.name),
   });

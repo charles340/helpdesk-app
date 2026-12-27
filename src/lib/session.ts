@@ -2,8 +2,8 @@ import 'server-only';
 import { cache } from 'react';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getAuth } from '@/lib/auth';
-import type { Role } from '@/lib/constants';
+import { getAuth } from './auth';
+import { STAFF_ROLES, type Role } from './constants';
 
 export type CurrentUser = {
   id: string;
@@ -33,4 +33,9 @@ export async function requireRole(...roles: Role[]): Promise<CurrentUser> {
   const user = await requireUser();
   if (!roles.includes(user.role)) redirect('/tickets');
   return user;
+}
+
+/** For pages and actions limited to agents and admins. */
+export function requireStaff(): Promise<CurrentUser> {
+  return requireRole(...STAFF_ROLES);
 }

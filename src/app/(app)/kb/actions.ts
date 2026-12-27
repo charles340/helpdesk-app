@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
 import { formValues, type FormState } from '@/lib/form-state';
-import { requireRole } from '@/lib/session';
+import { requireStaff } from '@/lib/session';
 import { SLUG_MAX_LENGTH } from '@/lib/slug';
 import { deleteArticle, saveArticle } from '@/server/kb';
 import { errorState, invalidState } from '@/server/mutation';
@@ -37,7 +37,7 @@ export async function saveArticleAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const user = await requireRole('agent', 'admin');
+  const user = await requireStaff();
   const parsed = articleSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalidState(parsed.error, formData);
 
@@ -58,7 +58,7 @@ export async function saveArticleAction(
 export async function deleteArticleAction(
   articleId: string,
 ): Promise<FormState> {
-  const user = await requireRole('agent', 'admin');
+  const user = await requireStaff();
   try {
     await deleteArticle(await getDb(), user, articleId);
   } catch (error) {
