@@ -18,11 +18,10 @@ ENV NODE_ENV=production \
     PORT=3000 \
     MIGRATE_ON_START=true
 
-# The standalone build has only the files the server needs. Static assets,
-# public files and the migrations folder are copied next to it.
+# The standalone build has only the files the server needs. Static assets
+# and the migrations folder are copied next to it.
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/drizzle ./drizzle
 
 USER node
