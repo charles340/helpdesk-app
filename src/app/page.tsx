@@ -24,7 +24,7 @@ const features = [
   {
     icon: LockKeyholeIcon,
     title: 'Internal notes',
-    text: "Agents can leave notes on a ticket that the requester never sees. The notes are left out of the requester's database query, not just hidden on screen.",
+    text: 'Agents can leave notes on a ticket that the requester never sees. The database query for a requester leaves them out, so they never reach the browser.',
   },
   {
     icon: ShieldCheckIcon,
@@ -34,7 +34,7 @@ const features = [
   {
     icon: LayoutDashboardIcon,
     title: 'Dashboard',
-    text: 'Agents see which tickets are late, how many each person has, and how many were solved on time in the last 30 days.',
+    text: 'Agents see which tickets are late, how many each person has, and how many were resolved on time in the last 30 days.',
   },
   {
     icon: BookOpenIcon,

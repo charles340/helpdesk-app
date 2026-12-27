@@ -91,7 +91,7 @@ export default async function DashboardPage() {
             }
           />
           <StatTile
-            label="Median first response"
+            label="Median first reply"
             value={
               month.medianFirstResponseSeconds === null
                 ? null
