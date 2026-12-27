@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeftIcon, LockIcon } from 'lucide-react';
+import { LockIcon } from 'lucide-react';
+import { BackLink } from '@/components/back-link';
 import {
   PriorityBadge,
   SlaLabel,
@@ -55,12 +55,7 @@ export default async function TicketPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/tickets"
-        className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
-      >
-        <ArrowLeftIcon className="size-4" /> All tickets
-      </Link>
+      <BackLink href="/tickets">All tickets</BackLink>
 
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">

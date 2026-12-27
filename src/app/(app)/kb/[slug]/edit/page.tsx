@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeftIcon } from 'lucide-react';
+import { BackLink } from '@/components/back-link';
 import { ArticleForm, DeleteArticleButton } from '@/components/kb/article-form';
 import { Separator } from '@/components/ui/separator';
 import { getDb } from '@/db';
@@ -21,12 +20,7 @@ export default async function EditArticlePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href={`/kb/${article.slug}`}
-        className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
-      >
-        <ArrowLeftIcon className="size-4" /> Back to the article
-      </Link>
+      <BackLink href={`/kb/${article.slug}`}>Back to the article</BackLink>
       <h1 className="text-2xl font-semibold tracking-tight">Edit article</h1>
 
       <ArticleForm

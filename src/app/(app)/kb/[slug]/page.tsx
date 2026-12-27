@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeftIcon, PencilIcon } from 'lucide-react';
+import { PencilIcon } from 'lucide-react';
+import { BackLink } from '@/components/back-link';
 import { MarkdownBody } from '@/components/markdown';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -23,12 +24,7 @@ export default async function ArticlePage({ params }: PageProps<'/kb/[slug]'>) {
 
   return (
     <article className="flex max-w-3xl flex-col gap-6">
-      <Link
-        href="/kb"
-        className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm"
-      >
-        <ArrowLeftIcon className="size-4" /> Knowledge base
-      </Link>
+      <BackLink href="/kb">Knowledge base</BackLink>
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
