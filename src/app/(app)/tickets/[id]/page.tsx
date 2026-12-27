@@ -11,7 +11,8 @@ import { SelectField, StatusButtons } from '@/components/tickets/field-forms';
 import { ReplyForm } from '@/components/tickets/reply-form';
 import { Separator } from '@/components/ui/separator';
 import { getDb } from '@/db';
-import { PRIORITIES } from '@/lib/constants';
+import type { ticketEvents } from '@/db/schema';
+import { PRIORITIES, type Status } from '@/lib/constants';
 import {
   capitalize,
   formatDateTime,
@@ -33,7 +34,7 @@ import {
 
 export const metadata: Metadata = { title: 'Ticket' };
 
-const REQUESTER_LABELS: Partial<Record<string, string>> = {
+const REQUESTER_LABELS: Partial<Record<Status, string>> = {
   open: 'Reopen ticket',
   closed: 'Close ticket',
 };
@@ -154,22 +155,22 @@ export default async function TicketPage({
             />
           )}
 
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Requester</dt>
+          <dl className="[&>dt]:text-muted-foreground grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt>Requester</dt>
             <dd>{ticket.requester.name}</dd>
             {!staff && (
               <>
-                <dt className="text-muted-foreground">Assignee</dt>
+                <dt>Assignee</dt>
                 <dd>{ticket.assignee?.name ?? 'Not assigned yet'}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Category</dt>
+            <dt>Category</dt>
             <dd>{capitalize(ticket.category)}</dd>
-            <dt className="text-muted-foreground">Opened</dt>
+            <dt>Opened</dt>
             <dd>{formatDateTime(ticket.createdAt)}</dd>
-            <dt className="text-muted-foreground">Due</dt>
+            <dt>Due</dt>
             <dd>{formatDateTime(ticket.slaDueAt)}</dd>
-            <dt className="text-muted-foreground">First reply</dt>
+            <dt>First reply</dt>
             <dd>
               {ticket.firstResponseAt
                 ? formatDateTime(ticket.firstResponseAt)
@@ -177,7 +178,7 @@ export default async function TicketPage({
             </dd>
             {ticket.resolvedAt && (
               <>
-                <dt className="text-muted-foreground">Resolved</dt>
+                <dt>Resolved</dt>
                 <dd>{formatDateTime(ticket.resolvedAt)}</dd>
               </>
             )}
@@ -193,7 +194,7 @@ export default async function TicketPage({
                   <span className="text-foreground">
                     {e.actor?.name ?? 'Someone'}
                   </span>{' '}
-                  {describeEvent(e.type, e.data)}{' '}
+                  {describeEvent(e)}{' '}
                   <time
                     dateTime={e.createdAt.toISOString()}
                     title={formatDateTime(e.createdAt)}
@@ -251,20 +252,18 @@ function Message({
   );
 }
 
-function describeEvent(
-  type: string,
-  data: { from?: string | null; to?: string | null } | null,
-): string {
+function describeEvent({
+  type,
+  data,
+}: Pick<typeof ticketEvents.$inferSelect, 'type' | 'data'>): string {
   switch (type) {
     case 'created':
       return 'opened the ticket';
     case 'status':
-      return `changed status to ${STATUS_LABELS[data?.to as keyof typeof STATUS_LABELS] ?? data?.to}`;
+      return `changed status to ${STATUS_LABELS[data?.to as Status] ?? data?.to}`;
     case 'priority':
       return `changed priority from ${data?.from} to ${data?.to}`;
     case 'assignee':
       return data?.to ? `assigned it to ${data.to}` : 'unassigned it';
-    default:
-      return type;
   }
 }

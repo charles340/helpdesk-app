@@ -22,42 +22,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { getDb } from '@/db';
-import {
-  PRIORITIES,
-  STATUSES,
-  type Priority,
-  type Status,
-} from '@/lib/constants';
+import { PRIORITIES, STATUSES } from '@/lib/constants';
 import { capitalize, ticketNumber, timeAgo } from '@/lib/format';
 import { isStaff } from '@/lib/permissions';
-import { param, type Search } from '@/lib/search-params';
+import { oneOf, param } from '@/lib/search-params';
 import { requireUser } from '@/lib/session';
 import { STATUS_LABELS } from '@/lib/ticket-workflow';
 import { listStaff, listTickets, type TicketFilters } from '@/server/tickets';
 
 export const metadata: Metadata = { title: 'Tickets' };
 
-function parseFilters(sp: Search, staff: boolean): TicketFilters {
-  const status = param(sp, 'status');
-  const priority = param(sp, 'priority');
-  return {
-    // Agents start on what still needs work; requesters see everything they filed.
-    status:
-      status === 'all'
-        ? undefined
-        : status === 'active' || STATUSES.includes(status as Status)
-          ? (status as TicketFilters['status'])
-          : staff
-            ? 'active'
-            : undefined,
-    priority: PRIORITIES.includes(priority as Priority)
-      ? (priority as Priority)
-      : undefined,
-    assignee: param(sp, 'assignee'),
-    q: param(sp, 'q'),
-    page: Number(param(sp, 'page')) || 1,
-  };
-}
+const STATUS_FILTERS = ['all', 'active', ...STATUSES] as const;
 
 export default async function TicketsPage({
   searchParams,
@@ -65,22 +40,31 @@ export default async function TicketsPage({
   const user = await requireUser();
   const staff = isStaff(user.role);
   const sp = await searchParams;
-  const filters = parseFilters(sp, staff);
+  // Agents start on what still needs work; requesters see everything they filed.
+  const status =
+    oneOf(STATUS_FILTERS, param(sp, 'status')) ?? (staff ? 'active' : 'all');
+  const filters: TicketFilters = {
+    status: status === 'all' ? undefined : status,
+    priority: oneOf(PRIORITIES, param(sp, 'priority')),
+    assignee: param(sp, 'assignee'),
+    q: param(sp, 'q'),
+    page: Number(param(sp, 'page')) || 1,
+  };
 
   const db = await getDb();
   const [{ rows, total, page, pageCount }, agents] = await Promise.all([
     listTickets(db, user, filters),
-    staff ? listStaff(db) : Promise.resolve([]),
+    staff ? listStaff(db) : [],
   ]);
 
   const pageHref = (p: number) => {
-    const next = new URLSearchParams();
-    for (const [k, v] of Object.entries(sp)) {
-      const value = Array.isArray(v) ? v[0] : v;
-      if (value && k !== 'page') next.set(k, value);
+    const query = new URLSearchParams();
+    for (const key of Object.keys(sp)) {
+      const value = param(sp, key);
+      if (value && key !== 'page') query.set(key, value);
     }
-    next.set('page', String(p));
-    return `/tickets?${next}`;
+    query.set('page', String(p));
+    return `/tickets?${query}`;
   };
 
   return (
@@ -108,11 +92,7 @@ export default async function TicketsPage({
           className="w-full sm:w-64"
           aria-label="Search tickets"
         />
-        <NativeSelect
-          name="status"
-          defaultValue={param(sp, 'status') ?? (staff ? 'active' : 'all')}
-          aria-label="Status"
-        >
+        <NativeSelect name="status" defaultValue={status} aria-label="Status">
           <NativeSelectOption value="all">All statuses</NativeSelectOption>
           <NativeSelectOption value="active">Active</NativeSelectOption>
           {STATUSES.map((s) => (

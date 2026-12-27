@@ -99,7 +99,7 @@ export async function assignAction(
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireUser();
-  const value = String(formData.get('assigneeId') ?? '');
-  const assigneeId = value === 'me' ? user.id : value || null;
+  // An empty value means unassigned.
+  const assigneeId = String(formData.get('assigneeId') ?? '') || null;
   return runMutation((db) => assignTicket(db, user, ticketId, assigneeId));
 }
