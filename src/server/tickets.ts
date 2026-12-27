@@ -29,7 +29,11 @@ import {
   type Actor,
 } from '@/lib/permissions';
 import { slaDueAt } from '@/lib/sla';
-import { ACTIVE_STATUSES, canTransition } from '@/lib/ticket-workflow';
+import {
+  ACTIVE_STATUSES,
+  canTransition,
+  isActive,
+} from '@/lib/ticket-workflow';
 import { DomainError } from './errors';
 import { containsPattern, isUuid } from './sql';
 
@@ -51,7 +55,7 @@ export async function listTickets(
   actor: Actor,
   filters: TicketFilters = {},
 ) {
-  const where: SQL[] = [];
+  const where: (SQL | undefined)[] = [];
 
   // Requesters only ever see their own tickets, whatever the filters say.
   if (!isStaff(actor.role)) where.push(eq(tickets.requesterId, actor.id));
@@ -64,32 +68,30 @@ export async function listTickets(
   if (filters.priority) where.push(eq(tickets.priority, filters.priority));
 
   if (isStaff(actor.role) && filters.assignee) {
-    if (filters.assignee === 'unassigned')
-      where.push(isNull(tickets.assigneeId));
-    else
-      where.push(
-        eq(
-          tickets.assigneeId,
-          filters.assignee === 'me' ? actor.id : filters.assignee,
-        ),
-      );
+    const { assignee } = filters;
+    where.push(
+      assignee === 'unassigned'
+        ? isNull(tickets.assigneeId)
+        : eq(tickets.assigneeId, assignee === 'me' ? actor.id : assignee),
+    );
   }
 
   const q = filters.q?.trim();
   if (q) {
     const number = Number(q.replace(/^hd-?/i, ''));
     const pattern = containsPattern(q);
-    const match = or(
-      ilike(tickets.title, pattern),
-      ilike(tickets.description, pattern),
-      Number.isInteger(number) && number > 0
-        ? eq(tickets.number, number)
-        : undefined,
+    where.push(
+      or(
+        ilike(tickets.title, pattern),
+        ilike(tickets.description, pattern),
+        Number.isInteger(number) && number > 0
+          ? eq(tickets.number, number)
+          : undefined,
+      ),
     );
-    if (match) where.push(match);
   }
 
-  const condition = where.length ? and(...where) : undefined;
+  const condition = and(...where);
   const page = Math.max(1, filters.page ?? 1);
 
   const [rows, total] = await Promise.all([
@@ -205,24 +207,22 @@ export async function addComment(
       .returning();
 
     const staff = isStaff(actor.role);
+    const staffReply = staff && !input.internal;
     const changes: Partial<typeof tickets.$inferInsert> = {};
 
-    // First public staff reply counts as the first response.
-    if (staff && !input.internal && !ticket.firstResponseAt) {
-      changes.firstResponseAt = now;
-    }
+    // The first public staff reply counts as the first response.
+    if (staffReply && !ticket.firstResponseAt) changes.firstResponseAt = now;
 
     // Replies move the ticket along: a staff reply opens a new ticket, and a
     // requester reply wakes up a ticket that was waiting on them.
-    let nextStatus: Status | null = null;
-    if (staff && !input.internal && ticket.status === 'new')
-      nextStatus = 'open';
-    if (!staff && ticket.status === 'pending') nextStatus = 'open';
-    if (nextStatus) {
-      changes.status = nextStatus;
+    const opens =
+      (staffReply && ticket.status === 'new') ||
+      (!staff && ticket.status === 'pending');
+    if (opens) {
+      changes.status = 'open';
       await logEvent(tx, ticketId, actor.id, 'status', {
         from: ticket.status,
-        to: nextStatus,
+        to: 'open',
       });
     }
 
@@ -250,13 +250,12 @@ export async function changeStatus(
       );
     }
 
-    const done = to === 'resolved' || to === 'closed';
     await tx
       .update(tickets)
       .set({
         status: to,
         // Keep the first resolution time when closing a resolved ticket.
-        resolvedAt: done ? (ticket.resolvedAt ?? now) : null,
+        resolvedAt: isActive(to) ? null : (ticket.resolvedAt ?? now),
       })
       .where(eq(tickets.id, ticketId));
     await logEvent(tx, ticketId, actor.id, 'status', {
@@ -335,13 +334,13 @@ export async function changePriority(
 // ---------- Helpers ----------
 
 async function loadForUpdate(tx: Tx, actor: Actor, ticketId: string) {
-  if (!isUuid(ticketId))
-    throw new DomainError('not_found', 'Ticket not found.');
-  const [ticket] = await tx
-    .select()
-    .from(tickets)
-    .where(eq(tickets.id, ticketId))
-    .for('update');
+  const [ticket] = isUuid(ticketId)
+    ? await tx
+        .select()
+        .from(tickets)
+        .where(eq(tickets.id, ticketId))
+        .for('update')
+    : [];
   // Same error for "missing" and "not yours", so ids can't be probed.
   if (!ticket || !canViewTicket(actor, ticket)) {
     throw new DomainError('not_found', 'Ticket not found.');

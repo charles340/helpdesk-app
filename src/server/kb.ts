@@ -18,7 +18,7 @@ export async function listArticles(
   actor: Actor,
   filters: { q?: string } = {},
 ) {
-  const where: SQL[] = [];
+  const where: (SQL | undefined)[] = [];
   if (!canManageKnowledgeBase(actor))
     where.push(eq(kbArticles.published, true));
 
@@ -26,12 +26,12 @@ export async function listArticles(
   if (q) {
     const pattern = containsPattern(q);
     where.push(
-      or(ilike(kbArticles.title, pattern), ilike(kbArticles.body, pattern))!,
+      or(ilike(kbArticles.title, pattern), ilike(kbArticles.body, pattern)),
     );
   }
 
   return db.query.kbArticles.findMany({
-    where: where.length ? and(...where) : undefined,
+    where: and(...where),
     columns: {
       id: true,
       title: true,
@@ -167,9 +167,10 @@ async function pickSlug(tx: Tx, id: string | null, input: ArticleInput) {
 async function slugTaken(tx: Tx, slug: string, exceptId: string | null) {
   if (RESERVED_SLUGS.has(slug)) return true;
   const match = await tx.query.kbArticles.findFirst({
-    where: exceptId
-      ? and(eq(kbArticles.slug, slug), ne(kbArticles.id, exceptId))
-      : eq(kbArticles.slug, slug),
+    where: and(
+      eq(kbArticles.slug, slug),
+      exceptId ? ne(kbArticles.id, exceptId) : undefined,
+    ),
     columns: { id: true },
   });
   return !!match;
