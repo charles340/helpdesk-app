@@ -1,4 +1,4 @@
-import type { Role, Status } from '@/lib/constants';
+import type { Role, Status } from './constants';
 import { isStaff } from './permissions';
 
 /** Where a ticket can go next, for agents and admins. */
@@ -12,7 +12,7 @@ const STAFF_TRANSITIONS: Record<Status, readonly Status[]> = {
 
 /**
  * Requesters can only reopen a resolved ticket or confirm it by closing it,
- * or withdraw their own ticket before anyone has solved it.
+ * or withdraw their own ticket before anyone has resolved it.
  */
 const REQUESTER_TRANSITIONS: Record<Status, readonly Status[]> = {
   new: ['closed'],

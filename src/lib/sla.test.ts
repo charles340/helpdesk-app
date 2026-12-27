@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { formatSlaRemaining, slaDueAt, slaState } from './sla';
+import { formatSlaRemaining, slaDueAt, slaState, type SlaTicket } from './sla';
 
 const HOUR = 60 * 60 * 1000;
 const created = new Date('2026-11-24T08:00:00Z');
 const at = (hours: number) => new Date(created.getTime() + hours * HOUR);
 
-function ticket(overrides: Partial<Parameters<typeof slaState>[0]> = {}) {
+function ticket(overrides: Partial<SlaTicket> = {}): SlaTicket {
   return {
-    status: 'open' as const,
-    priority: 'normal' as const,
+    status: 'open',
     createdAt: created,
     slaDueAt: slaDueAt('normal', created), // 24 hours
     resolvedAt: null,

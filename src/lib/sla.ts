@@ -1,4 +1,6 @@
-import type { Priority, Status } from '@/lib/constants';
+import type { Priority, Status } from './constants';
+import { formatDuration } from './format';
+import { isActive } from './ticket-workflow';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -19,19 +21,18 @@ export function slaDueAt(priority: Priority, createdAt: Date): Date {
   return new Date(createdAt.getTime() + SLA_TARGET_HOURS[priority] * HOUR);
 }
 
-export function slaState(
-  ticket: {
-    status: Status;
-    priority: Priority;
-    createdAt: Date;
-    slaDueAt: Date;
-    resolvedAt: Date | null;
-  },
-  now: Date = new Date(),
-): SlaState {
+/** The parts of a ticket that decide its SLA state. */
+export type SlaTicket = {
+  status: Status;
+  createdAt: Date;
+  slaDueAt: Date;
+  resolvedAt: Date | null;
+};
+
+export function slaState(ticket: SlaTicket, now: Date = new Date()): SlaState {
   const due = ticket.slaDueAt.getTime();
 
-  if (ticket.status === 'resolved' || ticket.status === 'closed') {
+  if (!isActive(ticket.status)) {
     const done = (ticket.resolvedAt ?? now).getTime();
     return done <= due ? 'met' : 'missed';
   }
@@ -43,20 +44,13 @@ export function slaState(
   return left <= windowMs * AT_RISK_SHARE ? 'at_risk' : 'on_track';
 }
 
-/** "3h 20m left" / "2h overdue" */
+/** "3h 20m left", "2h 0m overdue" */
 export function formatSlaRemaining(
   slaDue: Date,
   now: Date = new Date(),
 ): string {
   const diff = slaDue.getTime() - now.getTime();
-  const abs = Math.abs(diff);
-  const hours = Math.floor(abs / HOUR);
-  const minutes = Math.floor((abs % HOUR) / 60_000);
-  const span =
-    hours >= 24
-      ? `${Math.floor(hours / 24)}d ${hours % 24}h`
-      : hours > 0
-        ? `${hours}h ${minutes}m`
-        : `${minutes}m`;
+  const minutes = Math.floor(Math.abs(diff) / 60_000);
+  const span = formatDuration(minutes * 60);
   return diff >= 0 ? `${span} left` : `${span} overdue`;
 }

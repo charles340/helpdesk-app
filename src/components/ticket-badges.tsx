@@ -1,7 +1,12 @@
 import { Badge } from '@/components/ui/badge';
 import type { Priority, Status } from '@/lib/constants';
 import { capitalize } from '@/lib/format';
-import { formatSlaRemaining, slaState, type SlaState } from '@/lib/sla';
+import {
+  formatSlaRemaining,
+  slaState,
+  type SlaState,
+  type SlaTicket,
+} from '@/lib/sla';
 import { STATUS_LABELS } from '@/lib/ticket-workflow';
 import { cn } from '@/lib/utils';
 
@@ -43,13 +48,7 @@ const SLA_STYLES: Record<SlaState, string> = {
   missed: 'text-red-700 dark:text-red-400',
 };
 
-export function SlaLabel({
-  ticket,
-  className,
-}: {
-  ticket: Parameters<typeof slaState>[0];
-  className?: string;
-}) {
+export function SlaLabel({ ticket }: { ticket: SlaTicket }) {
   const state = slaState(ticket);
   const text =
     state === 'met'
@@ -57,7 +56,5 @@ export function SlaLabel({
       : state === 'missed'
         ? 'SLA missed'
         : formatSlaRemaining(ticket.slaDueAt);
-  return (
-    <span className={cn('text-xs', SLA_STYLES[state], className)}>{text}</span>
-  );
+  return <span className={cn('text-xs', SLA_STYLES[state])}>{text}</span>;
 }
