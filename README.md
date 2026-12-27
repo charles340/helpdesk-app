@@ -72,7 +72,8 @@ This starts Postgres and the app on port 3000. The image runs the standalone Nex
 | `src/app/(app)`  | Signed-in pages: tickets, dashboard, knowledge base, users           |
 | `src/app/(auth)` | Sign-in and sign-up                                                  |
 | `src/server`     | Reads and writes for each area, with permission checks, plus tests   |
-| `src/lib`        | Code shared with the browser: SLA rules, status workflow, formatting |
+| `src/lib`        | SLA rules, status workflow, permissions, formatting, session helpers |
+| `src/components` | Forms, navigation, badges and the dashboard charts                   |
 | `src/db`         | Schema, connection and migrations helper                             |
 | `scripts`        | `migrate.ts` and `seed.ts`                                           |
 | `e2e`            | Playwright tests                                                     |
