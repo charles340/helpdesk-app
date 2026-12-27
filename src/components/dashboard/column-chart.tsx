@@ -12,15 +12,12 @@ export function ColumnChart({
   data,
   label,
   unit,
-  labelEvery = 4,
 }: {
   data: Point[];
   /** Names the chart for assistive technology. */
   label: string;
   /** Singular and plural, e.g. ['ticket', 'tickets']. */
   unit: [string, string];
-  /** Label every nth day on the x axis, counting back from the last one. */
-  labelEvery?: number;
 }) {
   const ticks = niceTicks(Math.max(0, ...data.map((d) => d.value)));
   const top = ticks[ticks.length - 1];
@@ -95,9 +92,10 @@ export function ColumnChart({
         className="text-muted-foreground ml-8 flex gap-0.5 text-xs"
         aria-hidden="true"
       >
+        {/* Label every fourth column, counting back from the last. */}
         {data.map((d, i) => (
           <span key={d.key} className="flex-1 text-center whitespace-nowrap">
-            {(last - i) % labelEvery === 0 ? d.label : ''}
+            {(last - i) % 4 === 0 ? d.label : ''}
           </span>
         ))}
       </div>

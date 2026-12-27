@@ -8,7 +8,7 @@ import { ACTIVE_STATUSES } from '@/lib/ticket-workflow';
 import { DomainError } from './errors';
 import { containsPattern } from './sql';
 
-export const USER_LIST_LIMIT = 100;
+const USER_LIST_LIMIT = 100;
 
 /** Admins first, then agents, then requesters, each by name. */
 export async function listUsers(

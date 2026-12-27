@@ -15,14 +15,11 @@ import {
   ticketEvents,
   tickets,
   user,
-  type Category,
-  type Priority,
-  type Role,
-  type Status,
 } from '../src/db/schema';
+import type { Category, Priority, Role, Status } from '../src/lib/constants';
 import { slaDueAt } from '../src/lib/sla';
 
-export const DEMO_PASSWORD = 'deskline-demo';
+const DEMO_PASSWORD = 'deskline-demo';
 
 const HOUR = 60 * 60 * 1000;
 const now = Date.now();

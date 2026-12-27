@@ -1,4 +1,4 @@
-import { PRIORITIES, type Priority, type Status } from './constants';
+import type { Priority, Status } from './constants';
 import { slaState } from './sla';
 import { isActive } from './ticket-workflow';
 
@@ -14,7 +14,7 @@ export type QueueTicket = {
   assigneeId: string | null;
 };
 
-export type AttentionTicket<T extends QueueTicket> = T & {
+type AttentionTicket<T extends QueueTicket> = T & {
   sla: 'breached' | 'at_risk';
 };
 
@@ -25,9 +25,12 @@ export function summarizeQueue<T extends QueueTicket>(
   now: Date = new Date(),
   attentionLimit = 10,
 ) {
-  const byPriority = Object.fromEntries(
-    PRIORITIES.map((p) => [p, 0]),
-  ) as Record<Priority, number>;
+  const byPriority: Record<Priority, number> = {
+    low: 0,
+    normal: 0,
+    high: 0,
+    urgent: 0,
+  };
   const byAssignee: Record<string, number> = {};
   const attention: AttentionTicket<T>[] = [];
   let active = 0;

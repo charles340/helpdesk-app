@@ -3,9 +3,9 @@ import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
 
 /**
- * Works with both drivers: a real Postgres server (postgres://...) in
- * production and CI, or PGlite (Postgres compiled to WebAssembly, running in
- * this process) for local development and tests. No database install needed.
+ * One type for both drivers: postgres-js for a Postgres server, and PGlite
+ * (Postgres compiled to WebAssembly, running in this process) for local
+ * development and tests.
  */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
@@ -38,7 +38,7 @@ export async function createDb(url: string): Promise<DbHandle> {
   const { PGlite } = await import('@electric-sql/pglite');
   const { drizzle } = await import('drizzle-orm/pglite');
   const { migrate } = await import('drizzle-orm/pglite/migrator');
-  const client = url === 'memory://' ? new PGlite() : new PGlite(url);
+  const client = new PGlite(url);
   const db = drizzle(client, { schema });
   // Local databases migrate themselves, so `bun dev` works on a fresh clone.
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });

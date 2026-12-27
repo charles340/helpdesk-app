@@ -35,7 +35,7 @@ import {
 import { DomainError } from './errors';
 import { containsPattern, isUuid } from './sql';
 
-export const PAGE_SIZE = 20;
+const PAGE_SIZE = 20;
 
 // ---------- Reads ----------
 

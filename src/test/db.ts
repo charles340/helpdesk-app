@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
-import { createDb, type Db } from '@/db';
+import { createDb, type Db, type DbHandle } from '@/db';
 import { user } from '@/db/schema';
 import type { Role } from '@/lib/constants';
 
@@ -9,7 +9,7 @@ import type { Role } from '@/lib/constants';
  * migration applied, emptied before each test.
  */
 export function setupTestDb() {
-  let handle: Awaited<ReturnType<typeof createDb>>;
+  let handle: DbHandle;
 
   beforeAll(async () => {
     handle = await createDb('memory://');

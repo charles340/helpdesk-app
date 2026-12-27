@@ -13,8 +13,6 @@ import {
 
 import { CATEGORIES, PRIORITIES, ROLES, STATUSES } from '../lib/constants';
 
-export * from '../lib/constants';
-
 export const roleEnum = pgEnum('role', ROLES);
 export const statusEnum = pgEnum('ticket_status', STATUSES);
 export const priorityEnum = pgEnum('ticket_priority', PRIORITIES);
