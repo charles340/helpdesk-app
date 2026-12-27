@@ -108,18 +108,11 @@ export default async function DashboardPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section
-          aria-labelledby="opened-heading"
-          className="flex flex-col gap-4 rounded-xl border p-4"
+        <Panel
+          id="opened-heading"
+          title="Tickets opened per day"
+          note={`Last ${CHART_DAYS} days`}
         >
-          <div>
-            <h2 id="opened-heading" className="font-medium">
-              Tickets opened per day
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Last {CHART_DAYS} days
-            </p>
-          </div>
           <ColumnChart
             data={openedPerDay}
             label="Tickets opened per day"
@@ -148,26 +141,14 @@ export default async function DashboardPage() {
               </TableBody>
             </Table>
           </details>
-        </section>
+        </Panel>
 
         <div className="flex flex-col gap-6">
-          <section
-            aria-labelledby="priority-heading"
-            className="flex flex-col gap-4 rounded-xl border p-4"
-          >
-            <h2 id="priority-heading" className="font-medium">
-              Active tickets by priority
-            </h2>
+          <Panel id="priority-heading" title="Active tickets by priority">
             <BarList items={byPriority} label="Active tickets by priority" />
-          </section>
+          </Panel>
 
-          <section
-            aria-labelledby="workload-heading"
-            className="flex flex-col gap-4 rounded-xl border p-4"
-          >
-            <h2 id="workload-heading" className="font-medium">
-              Active tickets per agent
-            </h2>
+          <Panel id="workload-heading" title="Active tickets per agent">
             <BarList
               items={[
                 ...workload,
@@ -175,7 +156,7 @@ export default async function DashboardPage() {
               ]}
               label="Active tickets per agent"
             />
-          </section>
+          </Panel>
         </div>
       </div>
 
@@ -242,5 +223,34 @@ export default async function DashboardPage() {
         )}
       </section>
     </div>
+  );
+}
+
+/** A bordered box with a heading, for one chart or list. */
+function Panel({
+  id,
+  title,
+  note,
+  children,
+}: {
+  /** Id of the heading, which also names the section. */
+  id: string;
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-col gap-4 rounded-xl border p-4"
+    >
+      <div>
+        <h2 id={id} className="font-medium">
+          {title}
+        </h2>
+        {note && <p className="text-muted-foreground text-sm">{note}</p>}
+      </div>
+      {children}
+    </section>
   );
 }
