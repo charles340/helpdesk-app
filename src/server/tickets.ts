@@ -10,7 +10,7 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm';
-import type { Db } from '@/db';
+import type { Db, Tx } from '@/db';
 import {
   comments,
   ticketEvents,
@@ -32,13 +32,6 @@ import { slaDueAt } from '@/lib/sla';
 import { ACTIVE_STATUSES, canTransition } from '@/lib/ticket-workflow';
 import { DomainError } from './errors';
 import { containsPattern, isUuid } from './sql';
-
-export type { Actor };
-
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
-type DbOrTx = Db | Tx;
-
-export class TicketError extends DomainError {}
 
 export const PAGE_SIZE = 20;
 
@@ -200,10 +193,10 @@ export async function addComment(
   return db.transaction(async (tx) => {
     const ticket = await loadForUpdate(tx, actor, ticketId);
     if (!canComment(actor, ticket)) {
-      throw new TicketError('forbidden', 'This ticket is closed.');
+      throw new DomainError('forbidden', 'This ticket is closed.');
     }
     if (input.internal && !canSeeInternalNotes(actor)) {
-      throw new TicketError('forbidden', 'Only staff can add internal notes.');
+      throw new DomainError('forbidden', 'Only staff can add internal notes.');
     }
 
     const [comment] = await tx
@@ -251,7 +244,7 @@ export async function changeStatus(
     const ticket = await loadForUpdate(tx, actor, ticketId);
     if (ticket.status === to) return;
     if (!canTransition(ticket.status, to, actor.role)) {
-      throw new TicketError(
+      throw new DomainError(
         'invalid',
         `Can't move a ${ticket.status} ticket to ${to}.`,
       );
@@ -280,7 +273,7 @@ export async function assignTicket(
   assigneeId: string | null,
 ) {
   if (!canManageTickets(actor)) {
-    throw new TicketError('forbidden', 'Only staff can assign tickets.');
+    throw new DomainError('forbidden', 'Only staff can assign tickets.');
   }
   return db.transaction(async (tx) => {
     const ticket = await loadForUpdate(tx, actor, ticketId);
@@ -293,7 +286,7 @@ export async function assignTicket(
         columns: { name: true, role: true },
       });
       if (!assignee || !isStaff(assignee.role)) {
-        throw new TicketError('invalid', 'Tickets can only go to staff.');
+        throw new DomainError('invalid', 'Tickets can only go to staff.');
       }
       assigneeName = assignee.name;
     }
@@ -323,7 +316,7 @@ export async function changePriority(
   priority: Priority,
 ) {
   if (!canManageTickets(actor)) {
-    throw new TicketError('forbidden', 'Only staff can change priority.');
+    throw new DomainError('forbidden', 'Only staff can change priority.');
   }
   return db.transaction(async (tx) => {
     const ticket = await loadForUpdate(tx, actor, ticketId);
@@ -343,7 +336,7 @@ export async function changePriority(
 
 async function loadForUpdate(tx: Tx, actor: Actor, ticketId: string) {
   if (!isUuid(ticketId))
-    throw new TicketError('not_found', 'Ticket not found.');
+    throw new DomainError('not_found', 'Ticket not found.');
   const [ticket] = await tx
     .select()
     .from(tickets)
@@ -351,13 +344,13 @@ async function loadForUpdate(tx: Tx, actor: Actor, ticketId: string) {
     .for('update');
   // Same error for "missing" and "not yours", so ids can't be probed.
   if (!ticket || !canViewTicket(actor, ticket)) {
-    throw new TicketError('not_found', 'Ticket not found.');
+    throw new DomainError('not_found', 'Ticket not found.');
   }
   return ticket;
 }
 
 async function logEvent(
-  tx: DbOrTx,
+  tx: Tx,
   ticketId: string,
   actorId: string,
   type: (typeof ticketEvents.$inferInsert)['type'],

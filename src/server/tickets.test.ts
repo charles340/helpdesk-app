@@ -8,7 +8,6 @@ import {
   createTicket,
   getTicket,
   listTickets,
-  TicketError,
 } from './tickets';
 
 const t = setupTestDb();
@@ -88,7 +87,7 @@ describe('visibility', () => {
         body: 'Secret',
         internal: true,
       }),
-    ).rejects.toBeInstanceOf(TicketError);
+    ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });
 

@@ -1,15 +1,11 @@
 import 'server-only';
 import { and, asc, eq, ilike, ne, or, type SQL } from 'drizzle-orm';
-import type { Db } from '@/db';
+import type { Db, Tx } from '@/db';
 import { kbArticles } from '@/db/schema';
 import { canManageKnowledgeBase, type Actor } from '@/lib/permissions';
 import { slugify } from '@/lib/slug';
 import { DomainError } from './errors';
 import { containsPattern, isUuid } from './sql';
-
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
-
-export class KbError extends DomainError {}
 
 /** Addresses used by pages under /kb, so no article can take them. */
 const RESERVED_SLUGS = new Set(['new']);
@@ -78,7 +74,7 @@ export async function saveArticle(
 ) {
   requireEditor(actor);
   if (id !== null && !isUuid(id)) {
-    throw new KbError('not_found', 'Article not found.');
+    throw new DomainError('not_found', 'Article not found.');
   }
 
   return db.transaction(async (tx) => {
@@ -96,7 +92,7 @@ export async function saveArticle(
         .set(values)
         .where(eq(kbArticles.id, id))
         .returning();
-      if (!article) throw new KbError('not_found', 'Article not found.');
+      if (!article) throw new DomainError('not_found', 'Article not found.');
       return article;
     }
 
@@ -116,14 +112,17 @@ export async function deleteArticle(db: Db, actor: Actor, id: string) {
         .where(eq(kbArticles.id, id))
         .returning({ id: kbArticles.id })
     : [];
-  if (!deleted.length) throw new KbError('not_found', 'Article not found.');
+  if (!deleted.length) throw new DomainError('not_found', 'Article not found.');
 }
 
 // ---------- Helpers ----------
 
 function requireEditor(actor: Actor) {
   if (!canManageKnowledgeBase(actor)) {
-    throw new KbError('forbidden', 'Only staff can edit the knowledge base.');
+    throw new DomainError(
+      'forbidden',
+      'Only staff can edit the knowledge base.',
+    );
   }
 }
 
@@ -135,7 +134,7 @@ async function pickSlug(tx: Tx, id: string | null, input: ArticleInput) {
   const typed = input.slug?.trim();
   const base = slugify(typed || input.title);
   if (!base) {
-    throw new KbError(
+    throw new DomainError(
       'invalid',
       'Use at least one letter or number.',
       typed ? 'slug' : 'title',
@@ -144,14 +143,14 @@ async function pickSlug(tx: Tx, id: string | null, input: ArticleInput) {
 
   if (typed) {
     if (RESERVED_SLUGS.has(base)) {
-      throw new KbError(
+      throw new DomainError(
         'invalid',
         `/kb/${base} is reserved. Pick another address.`,
         'slug',
       );
     }
     if (await slugTaken(tx, base, id)) {
-      throw new KbError(
+      throw new DomainError(
         'invalid',
         `Another article already uses /kb/${base}.`,
         'slug',

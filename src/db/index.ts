@@ -9,6 +9,9 @@ import * as schema from './schema';
  */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+/** What a `db.transaction` callback receives. */
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
 export type DbHandle = { db: Db; close: () => Promise<void> };
 
 export const MIGRATIONS_FOLDER = path.join(process.cwd(), 'drizzle');
