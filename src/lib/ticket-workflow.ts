@@ -41,11 +41,3 @@ export const ACTIVE_STATUSES = [
 export function isActive(status: Status): boolean {
   return (ACTIVE_STATUSES as readonly Status[]).includes(status);
 }
-
-export const STATUS_LABELS: Record<Status, string> = {
-  new: 'New',
-  open: 'Open',
-  pending: 'Pending',
-  resolved: 'Resolved',
-  closed: 'Closed',
-};

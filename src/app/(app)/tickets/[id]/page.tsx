@@ -22,7 +22,7 @@ import {
 import { canComment, canSeeInternalNotes, isStaff } from '@/lib/permissions';
 import { requireUser } from '@/lib/session';
 import { SLA_TARGET_HOURS } from '@/lib/sla';
-import { allowedTransitions, STATUS_LABELS } from '@/lib/ticket-workflow';
+import { allowedTransitions } from '@/lib/ticket-workflow';
 import { cn } from '@/lib/utils';
 import { getTicket, listStaff } from '@/server/tickets';
 import {
@@ -118,7 +118,7 @@ export default async function TicketPage({
                 value={ticket.status}
                 options={[ticket.status, ...transitions].map((s) => ({
                   value: s,
-                  label: STATUS_LABELS[s],
+                  label: capitalize(s),
                 }))}
               />
               <SelectField
@@ -150,7 +150,7 @@ export default async function TicketPage({
               action={changeStatusAction.bind(null, ticket.id)}
               options={transitions.map((s) => ({
                 value: s,
-                label: REQUESTER_LABELS[s] ?? STATUS_LABELS[s],
+                label: REQUESTER_LABELS[s] ?? capitalize(s),
               }))}
             />
           )}
@@ -260,7 +260,7 @@ function describeEvent({
     case 'created':
       return 'opened the ticket';
     case 'status':
-      return `changed status to ${STATUS_LABELS[data?.to as Status] ?? data?.to}`;
+      return `changed status to ${capitalize(data?.to ?? '')}`;
     case 'priority':
       return `changed priority from ${data?.from} to ${data?.to}`;
     case 'assignee':

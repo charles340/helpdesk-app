@@ -7,7 +7,6 @@ import {
   type SlaState,
   type SlaTicket,
 } from '@/lib/sla';
-import { STATUS_LABELS } from '@/lib/ticket-workflow';
 import { cn } from '@/lib/utils';
 
 const STATUS_STYLES: Record<Status, string> = {
@@ -20,9 +19,7 @@ const STATUS_STYLES: Record<Status, string> = {
 };
 
 export function StatusBadge({ status }: { status: Status }) {
-  return (
-    <Badge className={STATUS_STYLES[status]}>{STATUS_LABELS[status]}</Badge>
-  );
+  return <Badge className={STATUS_STYLES[status]}>{capitalize(status)}</Badge>;
 }
 
 const PRIORITY_STYLES: Record<Priority, string> = {

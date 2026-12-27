@@ -27,7 +27,6 @@ import { capitalize, ticketNumber, timeAgo } from '@/lib/format';
 import { isStaff } from '@/lib/permissions';
 import { oneOf, param } from '@/lib/search-params';
 import { requireUser } from '@/lib/session';
-import { STATUS_LABELS } from '@/lib/ticket-workflow';
 import { listStaff, listTickets, type TicketFilters } from '@/server/tickets';
 
 export const metadata: Metadata = { title: 'Tickets' };
@@ -97,7 +96,7 @@ export default async function TicketsPage({
           <NativeSelectOption value="active">Active</NativeSelectOption>
           {STATUSES.map((s) => (
             <NativeSelectOption key={s} value={s}>
-              {STATUS_LABELS[s]}
+              {capitalize(s)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
