@@ -35,6 +35,7 @@ export function ReplyForm({
         defaultValue={state?.values?.body}
         placeholder="Write a reply…"
         aria-invalid={!!state?.fieldErrors?.body}
+        aria-describedby={state?.fieldErrors?.body ? 'body-error' : undefined}
         required
       />
       <FieldError id="body-error" messages={state?.fieldErrors?.body} />
