@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, count, gte, inArray, isNotNull, sql } from 'drizzle-orm';
+import { count, gte, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { tickets } from '@/db/schema';
 import { PRIORITIES } from '@/lib/constants';
@@ -28,61 +28,54 @@ export async function getDashboard(
   const chartStart = new Date(now.getTime() - (CHART_DAYS + 1) * DAY);
   const localDay = sql<string>`to_char(${tickets.createdAt} at time zone ${TIME_ZONE}, 'YYYY-MM-DD')`;
 
-  const [active, staff, [resolved], [response], [opened], perDay] =
-    await Promise.all([
-      db.query.tickets.findMany({
-        where: inArray(tickets.status, ACTIVE_STATUSES),
-        columns: {
-          id: true,
-          number: true,
-          title: true,
-          status: true,
-          priority: true,
-          createdAt: true,
-          slaDueAt: true,
-          resolvedAt: true,
-          assigneeId: true,
-        },
-        with: { assignee: { columns: { name: true } } },
-      }),
-      listStaff(db),
-      db
-        .select({
-          total: count(),
-          met: sql<number>`count(*) filter (where ${tickets.resolvedAt} <= ${tickets.slaDueAt})`.mapWith(
-            Number,
-          ),
-        })
-        .from(tickets)
-        .where(gte(tickets.resolvedAt, monthAgo)),
-      db
-        .select({
-          tickets: count(),
-          medianSeconds: sql<
-            number | null
-          >`percentile_cont(0.5) within group (order by extract(epoch from ${tickets.firstResponseAt} - ${tickets.createdAt}))`.mapWith(
-            Number,
-          ),
-        })
-        .from(tickets)
-        .where(
-          and(
-            gte(tickets.createdAt, monthAgo),
-            isNotNull(tickets.firstResponseAt),
-          ),
+  const [active, staff, [resolved], [created], perDay] = await Promise.all([
+    db.query.tickets.findMany({
+      where: inArray(tickets.status, ACTIVE_STATUSES),
+      columns: {
+        id: true,
+        number: true,
+        title: true,
+        status: true,
+        priority: true,
+        createdAt: true,
+        slaDueAt: true,
+        resolvedAt: true,
+        assigneeId: true,
+      },
+      with: { assignee: { columns: { name: true } } },
+    }),
+    listStaff(db),
+    // Resolved in the last 30 days, and how many of those were on time.
+    db
+      .select({
+        total: count(),
+        met: sql<number>`count(*) filter (where ${tickets.resolvedAt} <= ${tickets.slaDueAt})`.mapWith(
+          Number,
         ),
-      db
-        .select({ total: count() })
-        .from(tickets)
-        .where(gte(tickets.createdAt, monthAgo)),
-      db
-        .select({ day: localDay, total: count() })
-        .from(tickets)
-        .where(gte(tickets.createdAt, chartStart))
-        // By position, because the time zone is a query parameter and Postgres
-        // won't match two parameterized expressions as the same one.
-        .groupBy(sql`1`),
-    ]);
+      })
+      .from(tickets)
+      .where(gte(tickets.resolvedAt, monthAgo)),
+    // Opened in the last 30 days, and how long the first reply took.
+    db
+      .select({
+        opened: count(),
+        responded: count(tickets.firstResponseAt),
+        medianSeconds: sql<
+          number | null
+        >`percentile_cont(0.5) within group (order by extract(epoch from ${tickets.firstResponseAt} - ${tickets.createdAt}))`.mapWith(
+          Number,
+        ),
+      })
+      .from(tickets)
+      .where(gte(tickets.createdAt, monthAgo)),
+    db
+      .select({ day: localDay, total: count() })
+      .from(tickets)
+      .where(gte(tickets.createdAt, chartStart))
+      // By position, because the time zone is a query parameter and Postgres
+      // won't match two parameterized expressions as the same one.
+      .groupBy(sql`1`),
+  ]);
 
   const queue = summarizeQueue(active, actor.id, now);
   const openedByDay = new Map(perDay.map((row) => [row.day, row.total]));
@@ -100,13 +93,11 @@ export async function getDashboard(
       }))
       .sort((a, b) => b.value - a.value),
     month: {
-      opened: opened.total,
+      opened: created.opened,
       resolved: resolved.total,
       resolvedInTime: resolved.met,
-      responded: response.tickets,
-      medianFirstResponseSeconds: response.tickets
-        ? response.medianSeconds
-        : null,
+      responded: created.responded,
+      medianFirstResponseSeconds: created.medianSeconds,
     },
     openedPerDay: days.map((key) => ({
       key,
