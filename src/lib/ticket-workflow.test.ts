@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { STATUSES } from './constants';
 import { allowedTransitions, canTransition, isActive } from './ticket-workflow';
 
-describe('requester transitions', () => {
-  it('can withdraw a ticket nobody has solved yet', () => {
+describe('a requester', () => {
+  it('can withdraw a ticket nobody has resolved yet', () => {
     expect(allowedTransitions('new', 'user')).toEqual(['closed']);
     expect(canTransition('pending', 'closed', 'user')).toBe(true);
   });
@@ -18,20 +19,14 @@ describe('requester transitions', () => {
   });
 });
 
-describe('staff transitions', () => {
-  it('lets agents and admins reopen closed tickets', () => {
+describe('staff', () => {
+  it('can reopen closed tickets', () => {
     expect(canTransition('closed', 'open', 'agent')).toBe(true);
     expect(canTransition('closed', 'open', 'admin')).toBe(true);
   });
 
-  it('never offers the current status', () => {
-    for (const status of [
-      'new',
-      'open',
-      'pending',
-      'resolved',
-      'closed',
-    ] as const) {
+  it('are never offered the current status', () => {
+    for (const status of STATUSES) {
       expect(allowedTransitions(status, 'agent')).not.toContain(status);
     }
   });
@@ -39,9 +34,9 @@ describe('staff transitions', () => {
 
 describe('isActive', () => {
   it('is true until a ticket is resolved', () => {
-    expect(['new', 'open', 'pending'].every((s) => isActive(s as 'new'))).toBe(
-      true,
-    );
+    expect(isActive('new')).toBe(true);
+    expect(isActive('open')).toBe(true);
+    expect(isActive('pending')).toBe(true);
     expect(isActive('resolved')).toBe(false);
     expect(isActive('closed')).toBe(false);
   });

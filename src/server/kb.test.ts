@@ -41,7 +41,7 @@ describe('slugs', () => {
     expect(second.slug).toBe('connecting-to-the-vpn-2');
   });
 
-  it('report a typed slug that is already used, on the slug field', async () => {
+  it('must be free when the editor types one', async () => {
     const agent = await addUser(t.db, 'agent');
     await saveArticle(t.db, agent, null, { ...draft, slug: 'vpn' });
     await expect(
@@ -49,7 +49,7 @@ describe('slugs', () => {
     ).rejects.toMatchObject({ code: 'invalid', field: 'slug' });
   });
 
-  it('let an article keep its own slug when edited', async () => {
+  it('stay with their article when it is edited', async () => {
     const agent = await addUser(t.db, 'agent');
     const article = await saveArticle(t.db, agent, null, {
       ...draft,
@@ -101,8 +101,10 @@ describe('permissions', () => {
       code: 'forbidden',
     });
   });
+});
 
-  it('delete for staff and report a missing article', async () => {
+describe('deleteArticle', () => {
+  it('removes the article and reports one that is already gone', async () => {
     const agent = await addUser(t.db, 'agent');
     const article = await saveArticle(t.db, agent, null, draft);
     await deleteArticle(t.db, agent, article.id);
